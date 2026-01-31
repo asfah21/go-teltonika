@@ -94,7 +94,7 @@ Run the server directly using Go:
 ```bash
 go run cmd/server/main.go
 ```
-*The TCP server will start on port 5027, and the health check API on port 8080.*
+*The TCP server will start on port 5027, and the health check API on port 8085.*
 
 #### Option B: Using Docker 🐳
 Note: `Dockerfile` and `docker-compose.yml` are provided but ignored by default `.gitignore` if you are using them as templates.

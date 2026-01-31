@@ -1,21 +1,11 @@
 services:
-  go-finger:
+  teltonika-server:
     build: .
     ports:
-      - "8080:8080"
-    environment:
-      - PORT=8080
-      - PGUSER=your_user
-      - PGPASSWORD=your_pass
-      - PGHOST=postgres
-      - PGDATABASE=attendance
-      - PGPORT=5432
-      - API_KEY=your_key
-      - RAW_DIR=/data/raw
-      - MAX_LIMIT=1000
-      - CLEANUP_AGE_DAYS=7
-    volumes:
-      - ./data/raw:/data/raw
+      - "8085:8080"
+      - "5027:5027"
+    env_file:
+      - .env
     depends_on:
       - postgres
     restart: unless-stopped
@@ -23,13 +13,13 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      - POSTGRES_USER=your_user
-      - POSTGRES_PASSWORD=your_pass
-      - POSTGRES_DB=attendance
+      POSTGRES_USER: teltonika_user
+      POSTGRES_PASSWORD: 'your_secure_password_here'
+      POSTGRES_DB: teltonika
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "5433:5432"
     restart: unless-stopped
 
 volumes:

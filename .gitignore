@@ -1,0 +1,51 @@
+# --- Binaries & Build Output ---
+/bin/
+/dist/
+/build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/teltonika-server
+/go-finger
+/server
+/app
+/main
+
+# Never ignore Go source files
+!*.go
+
+# --- Configuration & Secrets ---
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# --- Docker ---
+Dockerfile
+docker-compose.yml
+docker-compose.override.yml
+
+# --- Data & Logs ---
+/data/
+/logs/
+/tmp/
+*.log
+*.pprof
+
+# --- IDE & OS ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo

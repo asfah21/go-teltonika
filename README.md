@@ -1,6 +1,6 @@
 <div align="center">
 
-# �️ Go-Teltonika
+# Go-Teltonika
 
 **High-Performance Teltonika AVL Data Collector**
 

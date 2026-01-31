@@ -6,8 +6,8 @@ import (
 	"io"
 	"log"
 	"net"
-	"go-finger/internal/config"
-	"go-finger/internal/utils"
+	"go-teltonika/internal/config"
+	"go-teltonika/internal/utils"
 )
 
 type Server struct {

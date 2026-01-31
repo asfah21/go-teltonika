@@ -12,11 +12,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"go-finger/internal/config"
-	"go-finger/internal/handlers"
-	"go-finger/internal/middleware"
-	"go-finger/internal/teltonika"
-	"go-finger/internal/utils"
+	"go-teltonika/internal/config"
+	"go-teltonika/internal/handlers"
+	"go-teltonika/internal/middleware"
+	"go-teltonika/internal/teltonika"
+	"go-teltonika/internal/utils"
 )
 
 func main() {

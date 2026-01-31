@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"go-finger/internal/models"
+	"go-teltonika/internal/models"
 	"time"
 )
 

@@ -15,7 +15,7 @@ func NewHealthHandler() *HealthHandler {
 func (h *HealthHandler) HealthCheck(c *gin.Context) {
 	c.JSON(200, gin.H{
 		"status":  "OK",
-		"service": "GSI ADMS Listener (Go)",
+		"service": "Teltonika AVL Server",
 		"time":    time.Now().UTC().Format(time.RFC3339),
 	})
 }

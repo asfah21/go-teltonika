@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"go-finger/internal/config"
-	"go-finger/internal/models"
-	"go-finger/pkg/postgres"
+	"go-teltonika/internal/config"
+	"go-teltonika/internal/models"
+	"go-teltonika/pkg/postgres"
 
 	"github.com/jackc/pgx/v5"
 )

@@ -1,15 +1,14 @@
 <div align="center">
 
-# 👆 Go-Finger
+# �️ Go-Teltonika
 
-**High-Performance Biometric Attendance Collector**
+**High-Performance Teltonika AVL Data Collector**
 
 [![Go Version](https://img.shields.io/badge/go-1.21+-00ADD8?style=flat-square&logo=go)](https://go.dev/)
-[![Gin Framework](https://img.shields.io/badge/gin-v1.9+-00ADD8?style=flat-square&logo=go)](https://github.com/gin-gonic/gin)
 [![PostgreSQL](https://img.shields.io/badge/postgresql-15+-316192?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/docker-ready-2496ED?style=flat-square&logo=docker)](https://www.docker.com/)
 
-*A robust, scalable server written in Go for capturing, parsing, and storing real-time attendance data from fingerprint and biometric devices (Solutions, ZKTeco, etc).*
+*A robust, scalable TCP server written in Go for capturing, parsing (Codec 8/8E), and storing real-time GPS and AVL data from Teltonika devices (FMC150, FMB series, etc).*
 
 </div>
 
@@ -17,40 +16,42 @@
 
 ## 🚀 Overview
 
-**Go-Finger** is a modern solution for managing biometric attendance data. It acts as a central server that listens for incoming data pushes from biometric devices, intelligently parses the raw logs, and securely stores them in a highly available PostgreSQL database.
+**Go-Teltonika** is a dedicated solution for managing Teltonika telematics data. It acts as a central TCP server that listens for incoming data from Teltonika devices, decodes it using the AVL protocols (Codec 8/8E), and securely stores it in a PostgreSQL database using JSONB for flexible I/O element storage.
 
-Designed for performance and reliability, Go-Finger ensures that no attendance record is ever lost, providing raw file backups and detailed logging mechanisms.
+Designed for performance and reliability, it supports both standard and extended data formats, making it ideal for tracking large fleets.
 
 ## ✨ Key Features
 
-- **⚡ High Performance**: Built with **Go** and **Gin** for ultra-fast request processing.
-- **🔄 Real-Time Sync**: Instantly captures and processes data pushed by devices.
-- **🛡️ Reliable Storage**: Persists data to **PostgreSQL** for integrity and queries.
-- **📂 Raw Data Backup**: Automatically saves raw request bodies to local files for auditing and debugging.
-- **🧠 Smart Parsing**: Intelligent algorithms to handle various device data formats.
-- **🐳 Docker Ready**: dedicated `Dockerfile` and `docker-compose` setup for instant deployment.
+- **📡 TCP Server**: Native TCP listener for direct communication with Teltonika devices.
+- **🧩 Codec 8 & 8 Extended Support**: Full support for standard and extended AVL protocols.
+- **🛡️ Secure Storage**: Persists GPS coordinates and AVL I/O data to **PostgreSQL**.
+- **� JSONB I/O Elements**: Stores complex I/O elements (AVL IDs) in a flexible JSONB format for easy querying.
+- **🏥 Health Check**: HTTP endpoint for monitoring server status.
+- **🐳 Docker Ready**: Optimized `Dockerfile` and `docker-compose.yml` for instant deployment.
 
 ## 🛠️ Tech Stack
 
 - **Language**: [Go (Golang)](https://go.dev/)
-- **Web Framework**: [Gin](https://gin-gonic.com/)
 - **Database**: [PostgreSQL](https://www.postgresql.org/)
-- **Driver**: [pgx](https://github.com/jackc/pgx)
+- **Protocol Parser**: Custom Teltonika Codec Implementation
+- **Driver**: [pgx/v5](https://github.com/jackc/pgx)
 - **Containerization**: [Docker](https://www.docker.com/)
 
 ## 🏗️ Project Structure
 
 ```bash
-go-finger/
+go-teltonika/
 ├── 📂 cmd/
-│   └── 📂 server/       # Application entry point
+│   └── 📂 server/       # Application entry point (main.go)
 ├── 📂 internal/
 │   ├── 📂 config/       # Configuration management
-│   ├── 📂 handlers/     # HTTP Request handlers
-│   ├── 📂 models/       # Data structures & DB models
-│   └── 📂 utils/        # Helper functions (Parser, DB, File I/O)
-├── 📂 data/             # Stored raw files (ignored by git)
-├── 📄 .env              # Environment variables
+│   ├── 📂 models/       # Teltonika record models
+│   ├── 📂 teltonika/    # TCP Server & Codec 8/8E logic
+│   └── 📂 utils/        # Database & Schema utilities
+├── 📂 pkg/
+│   └── 📂 postgres/     # Low-level DB pool setup
+├── 📄 .env.example      # Environment template
+├── 📄 Dockerfile
 ├── 📄 docker-compose.yml
 └── 📄 go.mod
 ```
@@ -62,15 +63,15 @@ go-finger/
 ### Prerequisites
 
 - **Go** (version 1.21 or higher)
-- **PostgreSQL** (running locally or via Docker)
-- **Docker & Docker Compose** (optional, for containerized run)
+- **PostgreSQL** (version 15 or higher)
+- **Docker & Docker Compose** (optional)
 
 ### 📥 Installation
 
 1.  **Clone the repository**
     ```bash
-    git clone https://github.com/yourusername/go-finger.git
-    cd go-finger
+    git clone https://github.com/yourusername/go-teltonika.git
+    cd go-teltonika
     ```
 
 2.  **Configure Environment**
@@ -78,7 +79,7 @@ go-finger/
     ```bash
     cp .env.example .env
     ```
-    *Update `.env` with your database credentials and server preferences.*
+    *Update `.env` with your database credentials and `TELTONIKA_PORT` (default: 5027).*
 
 3.  **Install Dependencies**
     ```bash
@@ -93,10 +94,10 @@ Run the server directly using Go:
 ```bash
 go run cmd/server/main.go
 ```
-*The server will start on the port specified in your `.env` (default: 8080).*
+*The TCP server will start on port 5027, and the health check API on port 8080.*
 
 #### Option B: Using Docker 🐳
-Build and run the container using Docker Compose:
+Note: `Dockerfile` and `docker-compose.yml` are provided but ignored by default `.gitignore` if you are using them as templates.
 
 ```bash
 docker-compose up -d --build
@@ -104,17 +105,25 @@ docker-compose up -d --build
 
 ---
 
-## 📡 API Usage
+## 📡 Teltonika Configuration
 
-**Go-Finger** primarily listens for HTTP requests from devices.
+To start receiving data, configure your Teltonika devices (FMC150, etc.) with the following settings via Teltonika Configurator:
 
-### Device Data Push
-The server exposes endpoints (typically `/iclock/cdata` or similar, depending on configuration) to receive data.
-- **Method**: `POST` / `GET`
-- **Query Params**: `SN` (Device Serial Number)
-- **Body**: Text-based log data from the device.
+- **Protocol**: TCP
+- **IP/Domain**: Your server IP
+- **Port**: `5027` (or your configured `TELTONIKA_PORT`)
+- **Data Protocol**: Codec 8 or Codec 8 Extended
 
-*The server will automatically parse the content, save a raw copy to the `data/` directory, and insert valid records into the database.*
+---
+
+## 📊 Database Schema
+
+The server automatically creates the `teltonika_logs` table:
+
+- `imei`: Device identifier
+- `timestamp`: Record generation time
+- `longitude / latitude`: Coordinates
+- `io_data`: JSONB object containing all AVL IDs (e.g., `{"1": 1, "240": 0}`)
 
 ---
 
@@ -122,18 +131,12 @@ The server exposes endpoints (typically `/iclock/cdata` or similar, depending on
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-1.  Fork the project
-2.  Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
-
 ## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License.
 
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/asfah21">Azva</a></sub>
+  <sub>Built with ❤️ for Telematics Engineering</sub>
 </div>
